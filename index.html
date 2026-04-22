@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Andes Laboris — Salud Ocupacional</title>
+
+  <!-- Logo resource for bundler -->
+  <meta name="ext-resource-dependency" content="assets/andes-laboris-logo.png" data-resource-id="logo" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Open+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <!-- Thumbnail for bundler splash -->
+  <template id="__bundler_thumbnail" data-bg-color="#123C69">
+    <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+      <!-- Mountains -->
+      <polygon points="200,350 340,130 480,350" fill="#1e5499" opacity="0.8"/>
+      <polygon points="300,350 400,100 500,350" fill="#123C69"/>
+      <polygon points="450,350 570,180 690,350" fill="#1a4870" opacity="0.7"/>
+      <!-- Sun arc -->
+      <path d="M260,320 Q400,120 540,320" fill="none" stroke="#D9A441" stroke-width="8" opacity="0.9"/>
+      <!-- Human figure -->
+      <circle cx="400" cy="105" r="14" fill="#D9A441"/>
+      <line x1="400" y1="119" x2="400" y2="175" stroke="#D9A441" stroke-width="6"/>
+      <line x1="375" y1="140" x2="425" y2="140" stroke="#D9A441" stroke-width="5"/>
+      <!-- EKG -->
+      <polyline points="280,310 320,310 335,290 345,330 355,295 365,325 380,310 520,310" fill="none" stroke="#D9A441" stroke-width="4" opacity="0.8"/>
+      <!-- Text -->
+      <text x="400" y="420" text-anchor="middle" font-family="sans-serif" font-size="36" font-weight="900" fill="white" letter-spacing="4">ANDES LABORIS</text>
+      <text x="400" y="450" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#D9A441" letter-spacing="8">SALUD OCUPACIONAL</text>
+    </svg>
+  </template>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Open Sans', sans-serif; -webkit-font-smoothing: antialiased; color: #1c1917; overflow-x: hidden; background: white; }
+    @media (max-width: 768px) {
+      .nav-links { display: none !important; }
+      .hamburger { display: block !important; }
+      .two-col { grid-template-columns: 1fr !important; gap: 40px !important; }
+      .hero-grid { grid-template-columns: 1fr !important; }
+      .hero-logo-col { display: none !important; }
+      .stats-row { gap: 20px !important; }
+      .footer-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
+      .team-grid { grid-template-columns: 1fr 1fr !important; }
+      .testimonial-grid { grid-template-columns: 1fr !important; }
+      .why-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+const LOGO = window.__resources?.logo || 'assets/andes-laboris-logo.png';
+
+// ── NAV + HERO ────────────────────────────────────────────────
+function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    const h = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', h);
+    return () => window.removeEventListener('scroll', h);
+  }, []);
+  const navLinks = ['Nosotros','Servicios','Equipo','Blog','Contacto'];
+  return (
+    <>
+      <nav style={{ position:'fixed', top:0, left:0, right:0, zIndex:100, background: scrolled ? 'rgba(18,60,105,0.98)' : '#123C69', backdropFilter:'blur(8px)', boxShadow: scrolled ? '0 2px 20px rgba(18,60,105,0.25)' : 'none', transition:'all 0.3s ease' }}>
+        <div style={{ maxWidth:1200, margin:'0 auto', padding:'0 24px', display:'flex', alignItems:'center', height:70 }}>
+          <img src={LOGO} alt="Andes Laboris" style={{ height:54, filter:'brightness(0) invert(1)' }} />
+          <div style={{ flex:1 }} />
+          <div className="nav-links" style={{ display:'flex', gap:28, alignItems:'center' }}>
+            {navLinks.map(item => (
+              <a key={item} href={`#${item.toLowerCase()}`} style={{ color:'rgba(255,255,255,0.82)', fontFamily:'Montserrat', fontSize:13, fontWeight:600, textDecoration:'none', letterSpacing:'0.02em', transition:'color 0.2s' }}
+                onMouseEnter={e=>e.target.style.color='#D9A441'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.82)'}>{item}</a>
+            ))}
+            <a href="#contacto" style={{ background:'#D9A441', color:'#123C69', padding:'9px 20px', borderRadius:6, fontFamily:'Montserrat', fontSize:13, fontWeight:700, textDecoration:'none', transition:'background 0.2s' }}
+              onMouseEnter={e=>e.currentTarget.style.background='#b8872e'} onMouseLeave={e=>e.currentTarget.style.background='#D9A441'}>Consultanos</a>
+          </div>
+          <button onClick={()=>setMenuOpen(!menuOpen)} className="hamburger" style={{ display:'none', background:'none', border:'none', cursor:'pointer', padding:8 }}>
+            {[0,1,2].map(i=><div key={i} style={{ width:22, height:2, background:'white', margin:'4px 0' }}/>)}
+          </button>
+        </div>
+        {menuOpen && (
+          <div style={{ background:'#0d2d4f', padding:'8px 24px 20px', borderTop:'1px solid rgba(217,164,65,0.2)' }}>
+            {navLinks.map(item=>(
+              <a key={item} href={`#${item.toLowerCase()}`} onClick={()=>setMenuOpen(false)} style={{ display:'block', color:'white', fontFamily:'Montserrat', fontSize:14, fontWeight:600, padding:'11px 0', textDecoration:'none', borderBottom:'1px solid rgba(255,255,255,0.07)' }}>{item}</a>
+            ))}
+          </div>
+        )}
+      </nav>
+
+      <section style={{ background:'white', paddingTop:70, minHeight:'92vh', display:'flex', alignItems:'center', position:'relative', overflow:'hidden' }}>
+        <div style={{ position:'absolute', top:0, right:0, width:'50%', height:'100%', background:'linear-gradient(135deg, #e8eef5 0%, #f0f5fa 100%)', clipPath:'polygon(12% 0%, 100% 0%, 100% 100%, 0% 100%)', zIndex:0 }}/>
+        <svg style={{ position:'absolute', bottom:60, left:0, right:0, width:'100%', opacity:0.06, zIndex:0 }} viewBox="0 0 1440 60" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#123C69" strokeWidth="2" points="0,30 300,30 360,8 400,52 440,15 480,45 540,30 1440,30"/>
+        </svg>
+        <div className="hero-grid" style={{ maxWidth:1200, margin:'0 auto', padding:'60px 24px 80px', display:'grid', gridTemplateColumns:'1fr 1fr', gap:60, alignItems:'center', position:'relative', zIndex:1 }}>
+          <div>
+            <div style={{ display:'inline-flex', alignItems:'center', gap:8, background:'#e8eef5', color:'#123C69', padding:'6px 14px', borderRadius:999, fontFamily:'Montserrat', fontSize:11, fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase', marginBottom:24 }}>
+              <span style={{ width:6, height:6, borderRadius:'50%', background:'#D9A441', display:'inline-block' }}/>
+              Medicina Ocupacional Profesional
+            </div>
+            <h1 style={{ fontFamily:'Montserrat', fontSize:'clamp(32px,4vw,54px)', fontWeight:800, color:'#123C69', lineHeight:1.1, letterSpacing:'-0.025em', marginBottom:22 }}>
+              Cuidamos la salud<br/><span style={{ color:'#D9A441' }}>de tu equipo</span>
+            </h1>
+            <p style={{ fontFamily:'Open Sans', fontSize:17, color:'#44403c', lineHeight:1.7, marginBottom:36, maxWidth:460 }}>
+              Soluciones integrales en salud y seguridad laboral. Acompañamos a tu empresa en el cumplimiento normativo con profesionalismo y compromiso humano.
+            </p>
+            <div style={{ display:'flex', gap:12, flexWrap:'wrap', marginBottom:48 }}>
+              <a href="#servicios" style={{ background:'#123C69', color:'white', padding:'13px 28px', borderRadius:6, fontFamily:'Montserrat', fontSize:14, fontWeight:700, textDecoration:'none', transition:'all 0.2s' }}
+                onMouseEnter={e=>{e.currentTarget.style.background='#0d2d4f';e.currentTarget.style.transform='translateY(-2px)'}} onMouseLeave={e=>{e.currentTarget.style.background='#123C69';e.currentTarget.style.transform='translateY(0)'}}>Nuestros Servicios</a>
+              <a href="#contacto" style={{ background:'#D9A441', color:'#123C69', padding:'13px 28px', borderRadius:6, fontFamily:'Montserrat', fontSize:14, fontWeight:700, textDecoration:'none', transition:'all 0.2s' }}
+                onMouseEnter={e=>{e.currentTarget.style.background='#b8872e';e.currentTarget.style.transform='translateY(-2px)'}} onMouseLeave={e=>{e.currentTarget.style.background='#D9A441';e.currentTarget.style.transform='translateY(0)'}}>Consultanos</a>
+            </div>
+            <div className="stats-row" style={{ display:'flex', gap:36, paddingTop:28, borderTop:'1px solid #e7e5e4' }}>
+              {[['+50','Empresas atendidas'],['7','Años de trayectoria'],['10','Servicios especializados']].map(([n,l])=>(
+                <div key={n}>
+                  <div style={{ fontFamily:'Montserrat', fontSize:26, fontWeight:800, color:'#123C69' }}>{n}</div>
+                  <div style={{ fontFamily:'Open Sans', fontSize:12, color:'#a8a29e', marginTop:3 }}>{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="hero-logo-col" style={{ display:'flex', justifyContent:'center', alignItems:'center' }}>
+            <div style={{ position:'relative', width:360, height:360 }}>
+              <div style={{ width:'100%', height:'100%', borderRadius:'50%', background:'radial-gradient(circle, rgba(18,60,105,0.06) 0%, transparent 70%)', border:'1px solid rgba(18,60,105,0.1)', display:'flex', alignItems:'center', justifyContent:'center' }}>
+                <img src={LOGO} alt="Andes Laboris" style={{ width:290 }} />
+              </div>
+              {[{label:'Vigilancia Médica',top:'4%',left:'-8%'},{label:'Auditoría',top:'8%',right:'-10%'},{label:'Capacitación',bottom:'12%',left:'-6%'},{label:'Nexo Causal',bottom:'8%',right:'-8%'}].map(({label,...pos})=>(
+                <div key={label} style={{ position:'absolute', ...pos, background:'white', border:'1px solid #e7e5e4', borderRadius:999, padding:'7px 14px', fontFamily:'Montserrat', fontSize:11, fontWeight:600, color:'#123C69', boxShadow:'0 2px 12px rgba(18,60,105,0.1)', whiteSpace:'nowrap' }}>{label}</div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+// ── NOSOTROS ──────────────────────────────────────────────────
+function AboutSection() {
+  return (
+    <section id="nosotros" style={{ background:'#f5f5f4', padding:'96px 24px' }}>
+      <div className="two-col" style={{ maxWidth:1200, margin:'0 auto', display:'grid', gridTemplateColumns:'1fr 1fr', gap:80, alignItems:'center' }}>
+        <div style={{ position:'relative' }}>
+          <div style={{ background:'white', borderRadius:16, padding:40, boxShadow:'0 8px 40px rgba(18,60,105,0.10)' }}>
+            <div style={{ fontFamily:'Montserrat', fontSize:80, fontWeight:800, color:'#e8eef5', lineHeight:1, marginBottom:-16 }}>"</div>
+            <p style={{ fontFamily:'Open Sans', fontSize:18, color:'#44403c', lineHeight:1.65, fontStyle:'italic', marginBottom:24 }}>
+              Creemos que la salud de los trabajadores es el principal activo de cualquier organización.
+            </p>
+            <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+              <div style={{ width:44, height:44, borderRadius:'50%', background:'#e8eef5', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'Montserrat', fontWeight:700, color:'#123C69', fontSize:16 }}>AL</div>
+              <div>
+                <div style={{ fontFamily:'Montserrat', fontSize:13, fontWeight:700, color:'#123C69' }}>Andes Laboris</div>
+                <div style={{ fontFamily:'Open Sans', fontSize:12, color:'#a8a29e' }}>Dirección Médica</div>
+              </div>
+            </div>
+          </div>
+          <div style={{ position:'absolute', bottom:-24, right:-24, background:'#D9A441', borderRadius:12, padding:'20px 24px', boxShadow:'0 4px 20px rgba(217,164,65,0.35)' }}>
+            <div style={{ fontFamily:'Montserrat', fontSize:28, fontWeight:800, color:'#123C69' }}>15+</div>
+            <div style={{ fontFamily:'Open Sans', fontSize:12, color:'rgba(18,60,105,0.7)', marginTop:2 }}>Años de experiencia</div>
+          </div>
+        </div>
+        <div>
+          <div style={{ color:'#D9A441', fontFamily:'Montserrat', fontSize:11, fontWeight:700, letterSpacing:'0.15em', textTransform:'uppercase', marginBottom:16 }}>Quiénes somos</div>
+          <h2 style={{ fontFamily:'Montserrat', fontSize:'clamp(24px,3vw,36px)', fontWeight:800, color:'#123C69', lineHeight:1.15, marginBottom:20, letterSpacing:'-0.02em' }}>Especialistas en medicina del trabajo con visión integral</h2>
+          <p style={{ fontFamily:'Open Sans', fontSize:16, color:'#44403c', lineHeight:1.7, marginBottom:16 }}>
+            Andes Laboris nació con la convicción de que la medicina ocupacional debe ser ejercida con rigor científico y profundo compromiso humano. Somos un equipo de profesionales dedicados exclusivamente al mundo del trabajo.
+          </p>
+          <p style={{ fontFamily:'Open Sans', fontSize:16, color:'#44403c', lineHeight:1.7, marginBottom:32 }}>
+            Con sede en Lima, Perú, y cobertura nacional, nuestra misión es acompañar a las organizaciones en la protección de sus trabajadores, combinando excelencia médica con conocimiento normativo.
+          </p>
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14 }}>
+            {[['Equipo certificado','Médicos y especialistas con formación en medicina laboral'],['Marco normativo','Conocimiento profundo de la legislación laboral peruana'],['Atención personalizada','Cada empresa recibe un servicio adaptado a su realidad'],['Cobertura nacional','Red de profesionales en todo el territorio del Perú']].map(([t,d])=>(
+              <div key={t} style={{ background:'white', borderRadius:8, padding:'16px 18px', boxShadow:'0 2px 8px rgba(18,60,105,0.07)' }}>
+                <div style={{ width:8, height:8, borderRadius:'50%', background:'#D9A441', marginBottom:10 }}/>
+                <div style={{ fontFamily:'Montserrat', fontSize:13, fontWeight:700, color:'#123C69', marginBottom:5 }}>{t}</div>
+                <div style={{ fontFamily:'Open Sans', fontSize:12, color:'#78716c', lineHeight:1.5 }}>{d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── SERVICIOS ─────────────────────────────────────────────────
+const SERVICES = [
+  { title:'Vigilancia Médica Ocupacional', desc:'Seguimiento continuo de la salud de los trabajadores mediante protocolos médicos certificados y registro de aptitud.', color:'#123C69',
+    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:24,height:24}}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> },
+  { title:'Salud y Seguridad en el Trabajo', desc:'Asesoramiento integral para el cumplimiento de la normativa vigente en higiene y seguridad laboral.', color:'#123C69',
+    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:24,height:24}}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> },
+  { title:'Capacitaciones y Formación', desc:'Programas formativos en salud laboral diseñados para distintos niveles organizacionales.', color:'#2F5D50',
+    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:24,height:24}}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> },
+  { title:'Auditoría Ocupacional', desc:'Evaluación técnica del cumplimiento de los estándares de salud y seguridad en su organización.', color:'#2F5D50',
+    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:24,height:24}}><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="m9 12 2 2 4-4"/></svg> },
+  { title:'Auditoría a Clínicas Ocupacionales', desc:'Verificación de procedimientos, infraestructura y calidad de atención en centros de medicina laboral.', color:'#123C69',
+    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:24,height:24}}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> },
+  { title:'Nexo Causal', desc:'Determinación de la relación causal entre patologías y condiciones de trabajo para fines legales y previsionales.', color:'#D9A441',
+    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:24,height:24}}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> },
+  { title:'Evaluación de Menoscabo', desc:'Pericia técnica para la estimación del grado de incapacidad laboral de un trabajador afectado.', color:'#D9A441',
+    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:24,height:24}}><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg> },
+  { title:'Levantamiento de Interconsultas', desc:'Coordinación y gestión de derivaciones a especialistas médicos para casos de patologías laborales.', color:'#2F5D50',
+    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:24,height:24}}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> },
+];
+
+const tintMap = {'#123C69':'#e8eef5','#2F5D50':'#e8f2ef','#D9A441':'#fdf6e8'};
+
+function Services() {
+  const [hov, setHov] = useState(null);
+  return (
+    <>
+      <section id="servicios" style={{ background:'#f5f5f4', padding:'96px 24px' }}>
+        <div style={{ maxWidth:1200, margin:'0 auto' }}>
+          <div style={{ textAlign:'center', marginBottom:64 }}>
+            <div style={{ color:'#D9A441', fontFamily:'Montserrat', fontSize:11, fontWeight:700, letterSpacing:'0.15em', textTransform:'uppercase', marginBottom:16 }}>Lo que hacemos</div>
+            <h2 style={{ fontFamily:'Montserrat', fontSize:'clamp(26px,3vw,40px)', fontWeight:800, color:'#123C69', letterSpacing:'-0.02em', marginBottom:16 }}>Nuestros Servicios</h2>
+            <p style={{ fontFamily:'Open Sans', fontSize:16, color:'#44403c', maxWidth:520, margin:'0 auto', lineHeight:1.65 }}>
+              Ofrecemos soluciones integrales en medicina del trabajo para empresas de todos los rubros y tamaños.
+            </p>
+          </div>
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(260px, 1fr))', gap:20 }}>
+            {SERVICES.map((s,i)=>(
+              <div key={i} onMouseEnter={()=>setHov(i)} onMouseLeave={()=>setHov(null)} style={{ background:'white', borderRadius:10, padding:'28px 24px', boxShadow: hov===i ? '0 8px 32px rgba(18,60,105,0.14)' : '0 2px 10px rgba(18,60,105,0.07)', transform: hov===i ? 'translateY(-4px)' : 'translateY(0)', transition:'all 0.25s ease', borderTop:`3px solid ${s.color}` }}>
+                <div style={{ width:50, height:50, borderRadius:12, background:tintMap[s.color]||'#e8eef5', display:'flex', alignItems:'center', justifyContent:'center', color:s.color, marginBottom:16 }}>{s.icon}</div>
+                <h3 style={{ fontFamily:'Montserrat', fontSize:14, fontWeight:700, color:'#123C69', marginBottom:8, lineHeight:1.3 }}>{s.title}</h3>
+                <p style={{ fontFamily:'Open Sans', fontSize:13, color:'#44403c', lineHeight:1.6 }}>{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section style={{ background:'#2F5D50', padding:'88px 24px' }}>
+        <div className="why-grid" style={{ maxWidth:1200, margin:'0 auto', display:'grid', gridTemplateColumns:'1fr 1fr', gap:80, alignItems:'center' }}>
+          <div>
+            <div style={{ color:'#D9A441', fontFamily:'Montserrat', fontSize:11, fontWeight:700, letterSpacing:'0.15em', textTransform:'uppercase', marginBottom:16 }}>¿Por qué elegirnos?</div>
+            <h2 style={{ fontFamily:'Montserrat', fontSize:'clamp(24px,3vw,36px)', fontWeight:800, color:'white', lineHeight:1.15, marginBottom:20, letterSpacing:'-0.02em' }}>Profesionalismo al servicio de la salud laboral</h2>
+            <p style={{ fontFamily:'Open Sans', fontSize:16, color:'rgba(255,255,255,0.75)', lineHeight:1.7, marginBottom:32 }}>
+              Contamos con un equipo de médicos y especialistas con amplia experiencia en medicina ocupacional. Servicio personalizado, ágil y adaptado a cada organización.
+            </p>
+            <a href="#contacto" style={{ display:'inline-block', background:'#D9A441', color:'#123C69', padding:'13px 28px', borderRadius:6, fontFamily:'Montserrat', fontSize:14, fontWeight:700, textDecoration:'none' }}>Solicitá una consulta</a>
+          </div>
+          <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
+            {[['Equipo certificado','Profesionales con formación especializada en medicina del trabajo y seguridad laboral.'],['Respuesta ágil','Tiempos de respuesta acotados para no frenar la operatoria de tu empresa.'],['Cobertura nacional','Presencia en todo el Perú con red de profesionales locales.']].map(([t,d])=>(
+              <div key={t} style={{ display:'flex', gap:16, alignItems:'flex-start' }}>
+                <div style={{ width:36, height:36, borderRadius:8, background:'rgba(217,164,65,0.15)', border:'1px solid rgba(217,164,65,0.3)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#D9A441" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{width:16,height:16}}><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div>
+                  <div style={{ fontFamily:'Montserrat', fontSize:14, fontWeight:700, color:'white', marginBottom:4 }}>{t}</div>
+                  <div style={{ fontFamily:'Open Sans', fontSize:13, color:'rgba(255,255,255,0.65)', lineHeight:1.55 }}>{d}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+// ── EQUIPO (oculto por defecto) ───────────────────────────────
+const TEAM = [
+  { name:'Dr. Andrés Villalba', role:'Director Médico', spec:'Medicina del Trabajo · Toxicología Laboral', init:'AV' },
+  { name:'Dra. Carolina Méndez', role:'Médica Ocupacional', spec:'Vigilancia Médica · Evaluación de Menoscabo', init:'CM' },
+  { name:'Dr. Facundo Torres', role:'Auditor Ocupacional', spec:'Auditoría de Clínicas · Nexo Causal', init:'FT' },
+  { name:'Lic. Valentina Ríos', role:'Capacitadora Senior', spec:'Formación en HST · Ergonomía', init:'VR' },
+];
+function TeamSection() {
+  const [hov,setHov] = useState(null);
+  return (
+    <section id="equipo" style={{ background:'white', padding:'96px 24px' }}>
+      <div style={{ maxWidth:1200, margin:'0 auto' }}>
+        <div style={{ textAlign:'center', marginBottom:60 }}>
+          <div style={{ color:'#D9A441', fontFamily:'Montserrat', fontSize:11, fontWeight:700, letterSpacing:'0.15em', textTransform:'uppercase', marginBottom:14 }}>Nuestro equipo</div>
+          <h2 style={{ fontFamily:'Montserrat', fontSize:'clamp(24px,3vw,36px)', fontWeight:800, color:'#123C69', letterSpacing:'-0.02em', marginBottom:16 }}>Profesionales comprometidos con tu salud</h2>
+        </div>
+        <div className="team-grid" style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:24 }}>
+          {TEAM.map((m,i)=>(
+            <div key={i} onMouseEnter={()=>setHov(i)} onMouseLeave={()=>setHov(null)} style={{ borderRadius:12, overflow:'hidden', cursor:'pointer', boxShadow: hov===i?'0 8px 32px rgba(18,60,105,0.14)':'0 2px 12px rgba(18,60,105,0.07)', transform:hov===i?'translateY(-4px)':'translateY(0)', transition:'all 0.25s ease' }}>
+              <div style={{ height:160, background:hov===i?'#123C69':'#e8eef5', display:'flex', alignItems:'center', justifyContent:'center', transition:'background 0.25s' }}>
+                <div style={{ width:88, height:88, borderRadius:'50%', background:hov===i?'rgba(217,164,65,0.2)':'white', border:`3px solid ${hov===i?'#D9A441':'#d6d3d1'}`, display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'Montserrat', fontSize:24, fontWeight:800, color:hov===i?'#D9A441':'#123C69', transition:'all 0.25s' }}>{m.init}</div>
+              </div>
+              <div style={{ padding:'20px 22px', background:'white' }}>
+                <div style={{ fontFamily:'Montserrat', fontSize:15, fontWeight:700, color:'#123C69', marginBottom:4 }}>{m.name}</div>
+                <div style={{ fontFamily:'Montserrat', fontSize:12, fontWeight:600, color:'#D9A441', marginBottom:8 }}>{m.role}</div>
+                <div style={{ fontFamily:'Open Sans', fontSize:12, color:'#78716c', lineHeight:1.5 }}>{m.spec}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── TESTIMONIOS ───────────────────────────────────────────────
+const TESTIMONIALS = [
+  { quote:'Andes Laboris nos acompaña hace 5 años en la gestión de la salud de nuestro personal. Su equipo es profesional y siempre disponible.', name:'María González', role:'RRHH — Industria Manufacturera' },
+  { quote:'El servicio de auditoría nos permitió identificar oportunidades de mejora que no habíamos detectado internamente. Muy recomendados.', name:'Carlos Rodríguez', role:'Gerente de Operaciones — Construcción' },
+  { quote:'Excelente atención y rapidez en los informes médicos. Un aliado clave para cumplir con la normativa vigente.', name:'Laura Fernández', role:'Directora — Empresa de Servicios' },
+];
+function Testimonials() {
+  return (
+    <section style={{ background:'#123C69', padding:'88px 24px' }}>
+      <div style={{ maxWidth:1200, margin:'0 auto' }}>
+        <div style={{ textAlign:'center', marginBottom:52 }}>
+          <div style={{ color:'#D9A441', fontFamily:'Montserrat', fontSize:11, fontWeight:700, letterSpacing:'0.15em', textTransform:'uppercase', marginBottom:14 }}>Testimonios</div>
+          <h2 style={{ fontFamily:'Montserrat', fontSize:'clamp(22px,3vw,34px)', fontWeight:800, color:'white', letterSpacing:'-0.02em' }}>Lo que dicen nuestros clientes</h2>
+        </div>
+        <div className="testimonial-grid" style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:20 }}>
+          {TESTIMONIALS.map((t,i)=>(
+            <div key={i} style={{ background:'rgba(255,255,255,0.07)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:'28px 26px', position:'relative' }}>
+              <div style={{ position:'absolute', top:16, right:24, fontFamily:'Georgia', fontSize:56, color:'rgba(217,164,65,0.2)', lineHeight:1 }}>"</div>
+              <p style={{ fontFamily:'Open Sans', fontSize:14, color:'rgba(255,255,255,0.82)', lineHeight:1.65, marginBottom:22, fontStyle:'italic' }}>"{t.quote}"</p>
+              <div style={{ borderTop:'1px solid rgba(255,255,255,0.1)', paddingTop:16, display:'flex', gap:12, alignItems:'center' }}>
+                <div style={{ width:38, height:38, borderRadius:'50%', background:'rgba(217,164,65,0.15)', border:'1px solid rgba(217,164,65,0.3)', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'Montserrat', fontSize:13, fontWeight:700, color:'#D9A441', flexShrink:0 }}>{t.name[0]}</div>
+                <div>
+                  <div style={{ fontFamily:'Montserrat', fontSize:13, fontWeight:700, color:'white' }}>{t.name}</div>
+                  <div style={{ fontFamily:'Open Sans', fontSize:11, color:'rgba(255,255,255,0.45)', marginTop:2 }}>{t.role}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── BLOG ──────────────────────────────────────────────────────
+const POSTS = [
+  { cat:'Normativa', date:'Marzo 2025', title:'Novedades en normativa laboral: lo que toda empresa debe saber en 2025', excerpt:'Un repaso por las últimas modificaciones a la legislación en salud y trabajo, y su impacto práctico en la gestión de RRHH.', time:'5 min', bar:'#123C69' },
+  { cat:'Salud Laboral', date:'Febrero 2025', title:'Ergonomía en oficinas: cómo prevenir lesiones musculoesqueléticas', excerpt:'Guía práctica para implementar puestos de trabajo ergonómicos y reducir el ausentismo por patologías posturales.', time:'4 min', bar:'#2F5D50' },
+  { cat:'Vigilancia Médica', date:'Enero 2025', title:'Exámenes preocupacionales: todo lo que necesitás saber', excerpt:'Qué evalúan, quién los realiza, cuáles son los requisitos legales y cómo agilizar el proceso en tu empresa.', time:'6 min', bar:'#D9A441' },
+];
+const catStyle = { 'Normativa':{bg:'#e8eef5',color:'#123C69'}, 'Salud Laboral':{bg:'#e8f2ef',color:'#2F5D50'}, 'Vigilancia Médica':{bg:'#fdf6e8',color:'#b8872e'} };
+function BlogSection() {
+  const [hov,setHov] = useState(null);
+  return (
+    <section id="blog" style={{ background:'#f5f5f4', padding:'96px 24px' }}>
+      <div style={{ maxWidth:1200, margin:'0 auto' }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', marginBottom:52, flexWrap:'wrap', gap:16 }}>
+          <div>
+            <div style={{ color:'#D9A441', fontFamily:'Montserrat', fontSize:11, fontWeight:700, letterSpacing:'0.15em', textTransform:'uppercase', marginBottom:12 }}>Blog</div>
+            <h2 style={{ fontFamily:'Montserrat', fontSize:'clamp(22px,3vw,34px)', fontWeight:800, color:'#123C69', letterSpacing:'-0.02em' }}>Recursos y novedades<br/>en salud ocupacional</h2>
+          </div>
+          <a href="#" style={{ fontFamily:'Montserrat', fontSize:13, fontWeight:700, color:'#123C69', textDecoration:'none', borderBottom:'2px solid #D9A441', paddingBottom:2 }}>Ver todos los artículos →</a>
+        </div>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(280px,1fr))', gap:24 }}>
+          {POSTS.map((p,i)=>(
+            <article key={i} onMouseEnter={()=>setHov(i)} onMouseLeave={()=>setHov(null)} style={{ background:'white', borderRadius:12, overflow:'hidden', cursor:'pointer', boxShadow:hov===i?'0 8px 32px rgba(18,60,105,0.12)':'0 2px 10px rgba(18,60,105,0.07)', transform:hov===i?'translateY(-3px)':'translateY(0)', transition:'all 0.25s ease' }}>
+              <div style={{ height:4, background:p.bar }}/>
+              <div style={{ padding:'24px 24px 28px' }}>
+                <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:14 }}>
+                  <span style={{ ...catStyle[p.cat], padding:'3px 10px', borderRadius:999, fontSize:11, fontFamily:'Montserrat', fontWeight:700 }}>{p.cat}</span>
+                  <span style={{ fontFamily:'Open Sans', fontSize:11, color:'#a8a29e' }}>{p.date}</span>
+                </div>
+                <h3 style={{ fontFamily:'Montserrat', fontSize:15, fontWeight:700, color:'#123C69', lineHeight:1.35, marginBottom:10 }}>{p.title}</h3>
+                <p style={{ fontFamily:'Open Sans', fontSize:13, color:'#44403c', lineHeight:1.6, marginBottom:20 }}>{p.excerpt}</p>
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+                  <span style={{ fontFamily:'Open Sans', fontSize:11, color:'#a8a29e' }}>Lectura: {p.time}</span>
+                  <a href="#" style={{ fontFamily:'Montserrat', fontSize:12, fontWeight:700, color:'#D9A441', textDecoration:'none' }}>Leer más →</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── CONTACTO ──────────────────────────────────────────────────
+// ⚠️ REEMPLAZA esta URL con tu endpoint de Formspree:
+// 1. Crea cuenta en https://formspree.io
+// 2. Crea un nuevo form → copia el endpoint (ej: https://formspree.io/f/xabcdefg)
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mzdyjqyk';
+
+function ContactSection() {
+  const [form,setForm] = useState({nombre:'',empresa:'',email:'',servicio:'',mensaje:''});
+  const [sent,setSent] = useState(false);
+  const [loading,setLoading] = useState(false);
+  const [error,setError] = useState('');
+
+  const handleSubmit = async e => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: form.nombre,
+          empresa: form.empresa,
+          email: form.email,
+          servicio: form.servicio,
+          mensaje: form.mensaje,
+          _replyto: form.email,
+          _subject: `Consulta de ${form.nombre} — ${form.empresa || 'Andes Laboris Web'}`,
+        }),
+      });
+      if (res.ok) {
+        setSent(true);
+        setForm({nombre:'',empresa:'',email:'',servicio:'',mensaje:''});
+      } else {
+        const data = await res.json();
+        setError(data?.errors?.[0]?.message || 'Hubo un error. Intentá nuevamente.');
+      }
+    } catch {
+      setError('Sin conexión. Verificá tu internet e intentá de nuevo.');
+    }
+    setLoading(false);
+  };
+  const inp = { fontFamily:'Open Sans, sans-serif', fontSize:14, padding:'11px 14px', borderRadius:6, border:'1.5px solid rgba(255,255,255,0.2)', background:'rgba(255,255,255,0.08)', color:'white', width:'100%', outline:'none', transition:'border-color 0.2s' };
+  const lbl = { fontFamily:'Montserrat, sans-serif', fontSize:12, fontWeight:600, color:'rgba(255,255,255,0.7)', display:'block', marginBottom:6, letterSpacing:'0.03em' };
+  const focus = e => e.target.style.borderColor='#D9A441';
+  const blur  = e => e.target.style.borderColor='rgba(255,255,255,0.2)';
+  return (
+    <section id="contacto" style={{ background:'#123C69', padding:'96px 24px' }}>
+      <div className="two-col" style={{ maxWidth:1200, margin:'0 auto', display:'grid', gridTemplateColumns:'1fr 1fr', gap:80, alignItems:'start' }}>
+        <div>
+          <div style={{ color:'#D9A441', fontFamily:'Montserrat', fontSize:11, fontWeight:700, letterSpacing:'0.15em', textTransform:'uppercase', marginBottom:16 }}>Contacto</div>
+          <h2 style={{ fontFamily:'Montserrat', fontSize:'clamp(24px,3vw,36px)', fontWeight:800, color:'white', lineHeight:1.15, marginBottom:20, letterSpacing:'-0.02em' }}>¿Necesitás asesoramiento en salud ocupacional?</h2>
+          <p style={{ fontFamily:'Open Sans', fontSize:16, color:'rgba(255,255,255,0.7)', lineHeight:1.7, marginBottom:40 }}>
+            Completá el formulario y un integrante de nuestro equipo te contactará a la brevedad para evaluar tu caso sin cargo.
+          </p>
+          <div style={{ display:'flex', flexDirection:'column', gap:20 }}>
+            {[
+              [<svg key="p" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:18,height:18}}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,'Teléfono','944 233 975'],
+              [<svg key="e" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:18,height:18}}><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,'Email','asesoria@andeslaboris.pe'],
+              [<svg key="l" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:18,height:18}}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>,'Sede central','Lima, Perú — Cobertura nacional'],
+            ].map(([icon,label,value])=>(
+              <div key={label} style={{ display:'flex', gap:14, alignItems:'center' }}>
+                <div style={{ width:40, height:40, borderRadius:8, background:'rgba(217,164,65,0.15)', border:'1px solid rgba(217,164,65,0.25)', display:'flex', alignItems:'center', justifyContent:'center', color:'#D9A441', flexShrink:0 }}>{icon}</div>
+                <div>
+                  <div style={{ fontFamily:'Montserrat', fontSize:11, fontWeight:700, color:'rgba(255,255,255,0.5)', letterSpacing:'0.08em', textTransform:'uppercase' }}>{label}</div>
+                  <div style={{ fontFamily:'Open Sans', fontSize:14, color:'white', marginTop:2 }}>{value}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ background:'rgba(255,255,255,0.06)', borderRadius:12, padding:36, border:'1px solid rgba(255,255,255,0.1)' }}>
+          {sent ? (
+            <div style={{ textAlign:'center', padding:'40px 0' }}>
+              <div style={{ width:56, height:56, borderRadius:'50%', background:'rgba(47,93,80,0.3)', border:'2px solid #2F5D50', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 20px' }}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="#D9A441" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{width:24,height:24}}><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div style={{ fontFamily:'Montserrat', fontSize:18, fontWeight:700, color:'white', marginBottom:8 }}>¡Mensaje enviado!</div>
+              <div style={{ fontFamily:'Open Sans', fontSize:14, color:'rgba(255,255,255,0.65)' }}>Te contactaremos a la brevedad.</div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', gap:16 }}>
+              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+                <div><label style={lbl}>Nombre completo</label><input style={inp} placeholder="Juan García" value={form.nombre} onChange={e=>setForm({...form,nombre:e.target.value})} onFocus={focus} onBlur={blur}/></div>
+                <div><label style={lbl}>Empresa</label><input style={inp} placeholder="Empresa S.A." value={form.empresa} onChange={e=>setForm({...form,empresa:e.target.value})} onFocus={focus} onBlur={blur}/></div>
+              </div>
+              <div><label style={lbl}>Email</label><input type="email" style={inp} placeholder="juan@empresa.com" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} onFocus={focus} onBlur={blur}/></div>
+              <div>
+                <label style={lbl}>Servicio de interés</label>
+                <select style={{...inp,cursor:'pointer'}} value={form.servicio} onChange={e=>setForm({...form,servicio:e.target.value})}>
+                  <option value="" style={{background:'#123C69'}}>Seleccioná un servicio…</option>
+                  {SERVICES.map(s=><option key={s.title} style={{background:'#123C69'}}>{s.title}</option>)}
+                </select>
+              </div>
+              <div><label style={lbl}>Mensaje</label><textarea style={{...inp,resize:'vertical',minHeight:80}} placeholder="Contanos en qué podemos ayudarte…" value={form.mensaje} onChange={e=>setForm({...form,mensaje:e.target.value})} onFocus={focus} onBlur={blur}/></div>
+              {error && <div style={{ fontFamily:'Open Sans', fontSize:13, color:'#f87171', background:'rgba(248,113,113,0.1)', border:'1px solid rgba(248,113,113,0.3)', borderRadius:6, padding:'10px 14px' }}>{error}</div>}
+              <button type="submit" disabled={loading} style={{ background: loading ? 'rgba(217,164,65,0.5)' : '#D9A441', color:'#123C69', padding:'13px', borderRadius:6, fontFamily:'Montserrat', fontSize:14, fontWeight:700, border:'none', cursor: loading ? 'not-allowed' : 'pointer', transition:'background 0.2s', marginTop:4 }}
+                onMouseEnter={e=>{ if(!loading) e.currentTarget.style.background='#b8872e'; }} onMouseLeave={e=>{ if(!loading) e.currentTarget.style.background='#D9A441'; }}>{loading ? 'Enviando…' : 'Enviar Consulta'}</button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── FOOTER ────────────────────────────────────────────────────
+function SiteFooter() {
+  const lnk = { display:'block', fontFamily:'Open Sans', fontSize:13, color:'rgba(255,255,255,0.55)', textDecoration:'none', marginBottom:8, transition:'color 0.2s' };
+  const hov = { onMouseEnter:e=>e.target.style.color='#D9A441', onMouseLeave:e=>e.target.style.color='rgba(255,255,255,0.55)' };
+  return (
+    <footer style={{ background:'#0d2d4f', padding:'48px 24px 32px' }}>
+      <div style={{ maxWidth:1200, margin:'0 auto' }}>
+        <div className="footer-grid" style={{ display:'grid', gridTemplateColumns:'2fr 1fr 1fr', gap:48, paddingBottom:40, borderBottom:'1px solid rgba(255,255,255,0.08)' }}>
+          <div>
+            <img src={LOGO} alt="Andes Laboris" style={{ height:52, marginBottom:18, filter:'brightness(0) invert(1)' }} />
+            <p style={{ fontFamily:'Open Sans', fontSize:13, color:'rgba(255,255,255,0.5)', lineHeight:1.7, maxWidth:300, marginBottom:20 }}>
+              Empresa especializada en medicina ocupacional con sede en Lima, Perú. Operamos a nivel nacional acompañando a empresas en el cuidado de sus trabajadores.
+            </p>
+            <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:20 }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="#D9A441" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:13,height:13,flexShrink:0}}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span style={{ fontFamily:'Open Sans', fontSize:12, color:'rgba(255,255,255,0.4)' }}>Lima, Perú · Cobertura nacional</span>
+            </div>
+            <div style={{ display:'flex', gap:8, alignItems:'center' }}>
+              {[
+                { label:'LinkedIn', icon:<svg viewBox="0 0 24 24" fill="currentColor" style={{width:15,height:15}}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg> },
+                { label:'Instagram', icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{width:15,height:15}}><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg> },
+              ].map(({label,icon})=>(
+                <a key={label} href="#" title={`${label} — próximamente`} style={{ width:32, height:32, borderRadius:7, background:'rgba(255,255,255,0.07)', border:'1px solid rgba(255,255,255,0.12)', display:'flex', alignItems:'center', justifyContent:'center', color:'rgba(255,255,255,0.5)', textDecoration:'none', transition:'all 0.2s' }}
+                  onMouseEnter={e=>{e.currentTarget.style.background='rgba(217,164,65,0.15)';e.currentTarget.style.color='#D9A441';e.currentTarget.style.borderColor='rgba(217,164,65,0.4)'}}
+                  onMouseLeave={e=>{e.currentTarget.style.background='rgba(255,255,255,0.07)';e.currentTarget.style.color='rgba(255,255,255,0.5)';e.currentTarget.style.borderColor='rgba(255,255,255,0.12)'}}
+                >{icon}</a>
+              ))}
+              <span style={{ fontFamily:'Open Sans', fontSize:11, color:'rgba(255,255,255,0.28)', fontStyle:'italic', marginLeft:4 }}>Próximamente</span>
+            </div>
+          </div>
+          <div>
+            <div style={{ fontFamily:'Montserrat', fontSize:11, fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase', color:'#D9A441', marginBottom:16 }}>Servicios</div>
+            {['Vigilancia Médica','Salud y Seguridad','Auditoría Ocupacional','Capacitaciones','Nexo Causal','Menoscabo'].map(s=>(
+              <a key={s} href="#servicios" style={lnk} {...hov}>{s}</a>
+            ))}
+          </div>
+          <div>
+            <div style={{ fontFamily:'Montserrat', fontSize:11, fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase', color:'#D9A441', marginBottom:16 }}>Empresa</div>
+            {['Nosotros','Equipo','Blog','Contacto'].map(s=>(
+              <a key={s} href={`#${s.toLowerCase()}`} style={lnk} {...hov}>{s}</a>
+            ))}
+          </div>
+        </div>
+        <div style={{ paddingTop:24, display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:12 }}>
+          <div style={{ fontFamily:'Open Sans', fontSize:12, color:'rgba(255,255,255,0.28)' }}>© {new Date().getFullYear()} Andes Laboris · Todos los derechos reservados · Lima, Perú</div>
+          <div style={{ fontFamily:'Open Sans', fontSize:12, color:'rgba(255,255,255,0.28)', fontStyle:'italic' }}>Cuidamos tu salud, impulsamos tu futuro</div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// ── APP ───────────────────────────────────────────────────────
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "showTeam": false,
+  "showTestimonials": true,
+  "showBlog": true
+}/*EDITMODE-END*/;
+
+function App() {
+  const [tweaks,setTweaks] = useState(TWEAK_DEFAULTS);
+  const [showTweaks,setShowTweaks] = useState(false);
+
+  useEffect(()=>{
+    const handler = e => {
+      if(e.data?.type==='__activate_edit_mode') setShowTweaks(true);
+      if(e.data?.type==='__deactivate_edit_mode') setShowTweaks(false);
+    };
+    window.addEventListener('message',handler);
+    window.parent.postMessage({type:'__edit_mode_available'},'*');
+    return ()=>window.removeEventListener('message',handler);
+  },[]);
+
+  const update = (key,val) => {
+    const next={...tweaks,[key]:val};
+    setTweaks(next);
+    window.parent.postMessage({type:'__edit_mode_set_keys',edits:{[key]:val}},'*');
+  };
+
+  return (
+    <>
+      <Header/>
+      <AboutSection/>
+      <Services/>
+      {tweaks.showTeam && <TeamSection/>}
+      {tweaks.showTestimonials && <Testimonials/>}
+      <BlogSection/>
+      <ContactSection/>
+      <SiteFooter/>
+
+      {showTweaks && (
+        <div style={{ position:'fixed', bottom:24, right:24, zIndex:9999, background:'white', borderRadius:12, padding:'20px 22px', width:240, boxShadow:'0 8px 32px rgba(18,60,105,0.2)', border:'1px solid #e7e5e4' }}>
+          <div style={{ fontFamily:'Montserrat', fontSize:13, fontWeight:700, color:'#123C69', marginBottom:16 }}>Tweaks</div>
+          {[{key:'showTeam',label:'Sección Equipo'},{key:'showTestimonials',label:'Testimonios'},{key:'showBlog',label:'Blog'}].map(({key,label})=>(
+            <div key={key} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12 }}>
+              <label style={{ fontFamily:'Open Sans', fontSize:12, color:'#44403c' }}>{label}</label>
+              <button onClick={()=>update(key,!tweaks[key])} style={{ width:36, height:20, borderRadius:999, border:'none', cursor:'pointer', background:tweaks[key]?'#2F5D50':'#d6d3d1', transition:'background 0.2s', position:'relative' }}>
+                <div style={{ position:'absolute', top:2, left:tweaks[key]?16:2, width:16, height:16, borderRadius:'50%', background:'white', transition:'left 0.2s' }}/>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
